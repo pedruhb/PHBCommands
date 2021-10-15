@@ -13,7 +13,7 @@ In case of problems, please contact me directly.
 - [My Website](https://phb.services/)
 - [WhatsApp](https://wa.me/5521998149241)
 
-#Changelogs
+# Changelogs
 - 14/10/21 - Now you can install with texts in Portuguese and English.
 
 
