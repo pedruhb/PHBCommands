@@ -10,6 +10,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
+import org.slf4j.LoggerFactory;
+
 public class SetRoomAsPublicRoomCommand extends Command {
 
     public SetRoomAsPublicRoomCommand() {
@@ -19,10 +21,12 @@ public class SetRoomAsPublicRoomCommand extends Command {
     @Override
     public boolean handle(GameClient gameClient, String[] params) throws Exception {
 
-        Room room = Emulator.getGameEnvironment().getRoomManager().getRoom(gameClient.getHabbo().getHabboInfo().getCurrentRoom().getId());
+        Room room = Emulator.getGameEnvironment().getRoomManager()
+                .getRoom(gameClient.getHabbo().getHabboInfo().getCurrentRoom().getId());
 
         if (room == null) {
-            gameClient.getHabbo().whisper(Emulator.getTexts().getValue("commands.error.cmd_roompublic.room_not_found").replace("%id%", room.getId() + ""), RoomChatMessageBubbles.ALERT);
+            gameClient.getHabbo().whisper(Emulator.getTexts().getValue("commands.error.cmd_roompublic.room_not_found")
+                    .replace("%id%", room.getId() + ""), RoomChatMessageBubbles.ALERT);
             return true;
         }
 
@@ -30,15 +34,21 @@ public class SetRoomAsPublicRoomCommand extends Command {
 
         room.setPublicRoom(status);
 
-        try (Connection connection = Emulator.getDatabase().getDataSource().getConnection(); PreparedStatement statement = connection.prepareStatement("UPDATE rooms SET is_public = ? WHERE id = ?")) {
+        try (Connection connection = Emulator.getDatabase().getDataSource().getConnection();
+                PreparedStatement statement = connection
+                        .prepareStatement("UPDATE rooms SET is_public = ? WHERE id = ?")) {
             statement.setString(1, status ? "1" : "0");
             statement.setInt(2, room.getId());
             statement.executeUpdate();
-        }  catch (SQLException e) {
-            Emulator.getLogging().logSQLException(e);
+        } catch (SQLException e) {
+            LoggerFactory.getLogger(this.getClass()).error(e.getMessage());
         }
 
-        gameClient.getHabbo().whisper(Emulator.getTexts().getValue("commands.success.cmd_roompublic.set").replace("%id%", room.getId() + "").replace("%status%", room.isPublicRoom() + ""), RoomChatMessageBubbles.ALERT);
+        gameClient.getHabbo()
+                .whisper(
+                        Emulator.getTexts().getValue("commands.success.cmd_roompublic.set")
+                                .replace("%id%", room.getId() + "").replace("%status%", room.isPublicRoom() + ""),
+                        RoomChatMessageBubbles.ALERT);
 
         return true;
     }

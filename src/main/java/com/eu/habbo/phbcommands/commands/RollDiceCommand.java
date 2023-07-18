@@ -36,7 +36,7 @@ public class RollDiceCommand extends Command
                 }
             }
         }
-        TObjectHashIterator localTObjectHashIterator;
+
         gameClient.getHabbo().shout(Emulator.getTexts().getValue("commands.veto.cmd_rolldice.rolled").replace("%count%", count + ""));
 
         return true;

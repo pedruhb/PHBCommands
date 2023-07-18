@@ -32,12 +32,18 @@ public class EmptyInventoryPHBCommand extends Command {
 
     @Override
     public boolean handle(GameClient gameClient, String[] params) throws Exception {
-        if (params.length == 1 || (params.length == 2 && !params[1].equals(Emulator.getTexts().getValue("generic.yes")))) {
+        if (params.length == 1
+                || (params.length == 2 && !params[1].equals(Emulator.getTexts().getValue("generic.yes")))) {
             if (gameClient.getHabbo().getHabboInfo().getCurrentRoom() != null) {
                 if (gameClient.getHabbo().getHabboInfo().getCurrentRoom().getUserCount() > 10) {
-                    gameClient.getHabbo().alert(Emulator.getTexts().getValue("commands.succes.cmd_empty.verify").replace("%generic.yes%", Emulator.getTexts().getValue("generic.yes")));
+                    gameClient.getHabbo().alert(Emulator.getTexts().getValue("commands.succes.cmd_empty.verify")
+                            .replace("%generic.yes%", Emulator.getTexts().getValue("generic.yes")));
                 } else {
-                    gameClient.getHabbo().whisper(Emulator.getTexts().getValue("commands.succes.cmd_empty.verify").replace("%generic.yes%", Emulator.getTexts().getValue("generic.yes")), RoomChatMessageBubbles.ALERT);
+                    gameClient.getHabbo()
+                            .whisper(
+                                    Emulator.getTexts().getValue("commands.succes.cmd_empty.verify")
+                                            .replace("%generic.yes%", Emulator.getTexts().getValue("generic.yes")),
+                                    RoomChatMessageBubbles.ALERT);
                 }
             }
 
@@ -46,7 +52,9 @@ public class EmptyInventoryPHBCommand extends Command {
 
         if (params.length >= 2 && params[1].equalsIgnoreCase(Emulator.getTexts().getValue("generic.yes"))) {
 
-            Habbo habbo = (params.length == 3 && gameClient.getHabbo().hasPermission(Permission.ACC_EMPTY_OTHERS)) ? Emulator.getGameEnvironment().getHabboManager().getHabbo(params[2]) : gameClient.getHabbo();
+            Habbo habbo = (params.length == 3 && gameClient.getHabbo().hasPermission(Permission.ACC_EMPTY_OTHERS))
+                    ? Emulator.getGameEnvironment().getHabboManager().getHabbo(params[2])
+                    : gameClient.getHabbo();
 
             if (habbo != null) {
 
@@ -55,11 +63,17 @@ public class EmptyInventoryPHBCommand extends Command {
                 int credits = 0;
                 int pixels = 0;
                 TIntIntMap points = new TIntIntHashMap();
-                for (HabboItem item : gameClient.getHabbo().getInventory().getItemsComponent().getItemsAsValueCollection()) {
-                    if (item.getBaseItem().getName().startsWith("CF_") || item.getBaseItem().getName().startsWith("CFC_") || item.getBaseItem().getName().startsWith("DF_") || item.getBaseItem().getName().startsWith("PF_")) {
+                for (HabboItem item : gameClient.getHabbo().getInventory().getItemsComponent()
+                        .getItemsAsValueCollection()) {
+                    if (item.getBaseItem().getName().startsWith("CF_")
+                            || item.getBaseItem().getName().startsWith("CFC_")
+                            || item.getBaseItem().getName().startsWith("DF_")
+                            || item.getBaseItem().getName().startsWith("PF_")) {
                         if (item.getUserId() == gameClient.getHabbo().getHabboInfo().getId()) {
                             items.add(item);
-                            if ((item.getBaseItem().getName().startsWith("CF_") || item.getBaseItem().getName().startsWith("CFC_")) && !item.getBaseItem().getName().contains("_diamond_")) {
+                            if ((item.getBaseItem().getName().startsWith("CF_")
+                                    || item.getBaseItem().getName().startsWith("CFC_"))
+                                    && !item.getBaseItem().getName().contains("_diamond_")) {
                                 try {
                                     credits += Integer.valueOf(item.getBaseItem().getName().split("_")[1]);
                                 } catch (Exception e) {
@@ -91,14 +105,16 @@ public class EmptyInventoryPHBCommand extends Command {
                 gameClient.sendResponse(new InventoryRefreshComposer());
                 gameClient.getHabbo().giveCredits(credits);
                 gameClient.getHabbo().givePixels(pixels);
-                final String[] message = {Emulator.getTexts().getValue("generic.redeemed")};
+                final String[] message = { Emulator.getTexts().getValue("generic.redeemed") };
                 message[0] += Emulator.getTexts().getValue("generic.credits");
                 message[0] += ": " + credits;
 
-                if(credits > 0){
+                if (credits > 0) {
                     /// Add Reedem Log
                     try (Connection connection = Emulator.getDatabase().getDataSource().getConnection();
-                         PreparedStatement pstmt = connection.prepareStatement("INSERT INTO `phbplugin_redeem_logs` (`user_id`, `item_id`, `base_item_id`, `type`, `amount`, `date`) VALUES (?, ?, ?, ?, ?, ?);", Statement.RETURN_GENERATED_KEYS)) {
+                            PreparedStatement pstmt = connection.prepareStatement(
+                                    "INSERT INTO `phbplugin_redeem_logs` (`user_id`, `item_id`, `base_item_id`, `type`, `amount`, `date`) VALUES (?, ?, ?, ?, ?, ?);",
+                                    Statement.RETURN_GENERATED_KEYS)) {
                         pstmt.setInt(1, gameClient.getHabbo().getHabboInfo().getId());
                         pstmt.setInt(2, 0);
                         pstmt.setInt(3, 0);
@@ -107,7 +123,7 @@ public class EmptyInventoryPHBCommand extends Command {
                         pstmt.setInt(6, Emulator.getIntUnixTimestamp());
                         pstmt.execute();
                     } catch (SQLException e) {
-                        Emulator.getLogging().logSQLException(e);
+                        LoggerFactory.getLogger(this.getClass()).error(e.getMessage());
                     }
                 }
 
@@ -115,7 +131,9 @@ public class EmptyInventoryPHBCommand extends Command {
 
                     /// Add Reedem Log
                     try (Connection connection = Emulator.getDatabase().getDataSource().getConnection();
-                         PreparedStatement pstmt = connection.prepareStatement("INSERT INTO `phbplugin_redeem_logs` (`user_id`, `item_id`, `base_item_id`, `type`, `amount`, `date`) VALUES (?, ?, ?, ?, ?, ?);", Statement.RETURN_GENERATED_KEYS)) {
+                            PreparedStatement pstmt = connection.prepareStatement(
+                                    "INSERT INTO `phbplugin_redeem_logs` (`user_id`, `item_id`, `base_item_id`, `type`, `amount`, `date`) VALUES (?, ?, ?, ?, ?, ?);",
+                                    Statement.RETURN_GENERATED_KEYS)) {
                         pstmt.setInt(1, gameClient.getHabbo().getHabboInfo().getId());
                         pstmt.setInt(2, 0);
                         pstmt.setInt(3, 0);
@@ -124,7 +142,7 @@ public class EmptyInventoryPHBCommand extends Command {
                         pstmt.setInt(6, Emulator.getIntUnixTimestamp());
                         pstmt.execute();
                     } catch (SQLException e) {
-                        Emulator.getLogging().logSQLException(e);
+                        LoggerFactory.getLogger(this.getClass()).error(e.getMessage());
                     }
 
                     message[0] += ", " + Emulator.getTexts().getValue("generic.pixels");
@@ -137,7 +155,9 @@ public class EmptyInventoryPHBCommand extends Command {
 
                             /// Add Reedem Log
                             try (Connection connection = Emulator.getDatabase().getDataSource().getConnection();
-                                 PreparedStatement pstmt = connection.prepareStatement("INSERT INTO `phbplugin_redeem_logs` (`user_id`, `item_id`, `base_item_id`, `type`, `amount`, `date`) VALUES (?, ?, ?, ?, ?, ?);", Statement.RETURN_GENERATED_KEYS)) {
+                                    PreparedStatement pstmt = connection.prepareStatement(
+                                            "INSERT INTO `phbplugin_redeem_logs` (`user_id`, `item_id`, `base_item_id`, `type`, `amount`, `date`) VALUES (?, ?, ?, ?, ?, ?);",
+                                            Statement.RETURN_GENERATED_KEYS)) {
                                 pstmt.setInt(1, gameClient.getHabbo().getHabboInfo().getId());
                                 pstmt.setInt(2, 0);
                                 pstmt.setInt(3, 0);
@@ -146,9 +166,8 @@ public class EmptyInventoryPHBCommand extends Command {
                                 pstmt.setInt(6, Emulator.getIntUnixTimestamp());
                                 pstmt.execute();
                             } catch (SQLException e) {
-                                Emulator.getLogging().logSQLException(e);
+                                LoggerFactory.getLogger(this.getClass()).error(e.getMessage());
                             }
-
 
                             gameClient.getHabbo().givePoints(a, b);
                             message[0] += " ," + Emulator.getTexts().getValue("seasonal.name." + a) + ": " + b;
@@ -164,21 +183,29 @@ public class EmptyInventoryPHBCommand extends Command {
 
                 /// Apaga items na db
                 try (Connection connection = Emulator.getDatabase().getDataSource().getConnection();
-                     //PreparedStatement pstmt = connection.prepareStatement("DELETE FROM items WHERE user_id = ? AND room_id = '0' AND limited_data = '0:0' AND item_id != 9503 AND item_id != 1425622593 AND item_id != 1425622594 AND item_id != 1425623097 AND item_id != 35211237 AND item_id != 13011269 AND item_id != 1425622804 AND item_id != 1425622604;", Statement.RETURN_GENERATED_KEYS)) {
-                     PreparedStatement pstmt = connection.prepareStatement("DELETE FROM items WHERE user_id = ? AND room_id = '0' AND limited_data = '0:0';", Statement.RETURN_GENERATED_KEYS)) {
+                        // PreparedStatement pstmt = connection.prepareStatement("DELETE FROM items
+                        // WHERE user_id = ? AND room_id = '0' AND limited_data = '0:0' AND item_id !=
+                        // 9503 AND item_id != 1425622593 AND item_id != 1425622594 AND item_id !=
+                        // 1425623097 AND item_id != 35211237 AND item_id != 13011269 AND item_id !=
+                        // 1425622804 AND item_id != 1425622604;", Statement.RETURN_GENERATED_KEYS)) {
+                        PreparedStatement pstmt = connection.prepareStatement(
+                                "DELETE FROM items WHERE user_id = ? AND room_id = '0' AND limited_data = '0:0';",
+                                Statement.RETURN_GENERATED_KEYS)) {
                     pstmt.setInt(1, gameClient.getHabbo().getHabboInfo().getId());
                     pstmt.execute();
                 } catch (SQLException e) {
-                    Emulator.getLogging().logSQLException(e);
+                    LoggerFactory.getLogger(this.getClass()).error(e.getMessage());
                 }
 
                 /// Atualiza o inventário
                 habbo.getClient().sendResponse(new InventoryRefreshComposer());
-                habbo.getClient().sendResponse(new InventoryItemsComposer(0, 1, gameClient.getHabbo().getInventory().getItemsComponent().getItems()));
+                habbo.getClient().sendResponse(new InventoryItemsComposer(0, 1,
+                        gameClient.getHabbo().getInventory().getItemsComponent().getItems()));
 
                 /// Carrega os items
                 try (Connection connection = Emulator.getDatabase().getDataSource().getConnection();
-                     PreparedStatement statement = connection.prepareStatement("SELECT * FROM items WHERE room_id = '0' AND user_id = ?;")) {
+                        PreparedStatement statement = connection
+                                .prepareStatement("SELECT * FROM items WHERE room_id = '0' AND user_id = ?;")) {
                     statement.setInt(1, habbo.getHabboInfo().getId());
                     try (ResultSet set = statement.executeQuery()) {
                         while (set.next()) {
@@ -191,17 +218,19 @@ public class EmptyInventoryPHBCommand extends Command {
                                     LOGGER.error("Failed to load HabboItem: " + set.getInt("id"));
                                 }
                             } catch (SQLException e) {
-                                LOGGER.error("Caught SQL exception", e);
+                                LoggerFactory.getLogger(this.getClass()).error(e.getMessage());
                             }
                         }
                     }
                 } catch (SQLException e) {
-                    LOGGER.error("Caught SQL exception", e);
+                    LoggerFactory.getLogger(this.getClass()).error(e.getMessage());
                 }
                 habbo.getClient().sendResponse(new InventoryRefreshComposer());
-                gameClient.getHabbo().whisper(Emulator.getTexts().getValue("commands.succes.cmd_empty.cleared").replace("%username%", habbo.getHabboInfo().getUsername()), RoomChatMessageBubbles.ALERT);
+                gameClient.getHabbo().whisper(Emulator.getTexts().getValue("commands.succes.cmd_empty.cleared")
+                        .replace("%username%", habbo.getHabboInfo().getUsername()), RoomChatMessageBubbles.ALERT);
             } else {
-                gameClient.getHabbo().whisper(Emulator.getTexts().getValue("commands.error.cmd_empty"), RoomChatMessageBubbles.ALERT);
+                gameClient.getHabbo().whisper(Emulator.getTexts().getValue("commands.error.cmd_empty"),
+                        RoomChatMessageBubbles.ALERT);
             }
         }
 

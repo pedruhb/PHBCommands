@@ -3,7 +3,6 @@ package com.eu.habbo.phbcommands.commands;
 import com.eu.habbo.Emulator;
 import com.eu.habbo.habbohotel.commands.Command;
 import com.eu.habbo.habbohotel.gameclients.GameClient;
-import com.eu.habbo.habbohotel.rooms.Room;
 import com.eu.habbo.habbohotel.users.Habbo;
 
 public class HitCommand extends Command
@@ -14,7 +13,6 @@ public class HitCommand extends Command
 
     @Override
     public boolean handle(GameClient gameClient, String[] strings) throws Exception {
-        final Room room = gameClient.getHabbo().getHabboInfo().getCurrentRoom();
         if (strings.length >= 2) {
             Habbo habbo = gameClient.getHabbo().getHabboInfo().getCurrentRoom().getHabbo(strings[1]);
             if (habbo != null) {

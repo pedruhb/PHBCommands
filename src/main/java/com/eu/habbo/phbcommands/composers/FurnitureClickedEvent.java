@@ -11,6 +11,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import org.slf4j.LoggerFactory;
+
 public class FurnitureClickedEvent implements ICallable
 {
     public void call(final MessageHandler messageHandler) {
@@ -33,7 +35,7 @@ public class FurnitureClickedEvent implements ICallable
                         }
                     }
                 } catch (SQLException e) {
-                    Emulator.getLogging().logSQLException(e);
+                     LoggerFactory.getLogger(this.getClass()).error(e.getMessage());
                 }
             }
         }

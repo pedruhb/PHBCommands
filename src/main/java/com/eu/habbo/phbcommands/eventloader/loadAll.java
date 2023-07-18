@@ -13,9 +13,9 @@ public class loadAll {
         LoadPlayerCommands.loadPlayerCommands();
         LoadConfig.loadConfig();
 
-        if(Emulator.getConfig().getValue("phbplugin.install.language").equals("EN"))
+        if (Emulator.getConfig().getValue("phbplugin.install.language").equals("EN"))
             LoadTextsEN.loadTexts();
-        else if(Emulator.getConfig().getValue("phbplugin.install.language").equals("PT"))
+        else if (Emulator.getConfig().getValue("phbplugin.install.language").equals("PT"))
             LoadTextsPT.loadTexts();
         else
             LOGGER.error("[PHBCommands] - Invalid config phbcommands.install.language, set EN or PT to install texts.");

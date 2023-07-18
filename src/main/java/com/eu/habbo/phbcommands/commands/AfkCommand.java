@@ -15,7 +15,6 @@ import java.util.HashMap;
 public class AfkCommand extends Command implements EventListener {
     private static final HashMap<Integer, Integer> userAFKMap = new HashMap<Integer, Integer>();
     private static final HashMap<Integer, Integer> requiresUpdate = new HashMap<>();
-    private static final boolean started = false;
 
     public AfkCommand() {
         super("cmd_afk", Emulator.getTexts().getValue("commands.cmd_afk.keys").split(";"));

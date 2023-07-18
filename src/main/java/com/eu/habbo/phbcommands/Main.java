@@ -42,26 +42,23 @@ public class Main extends HabboPlugin implements EventListener {
     }
 
     @EventHandler
-    public static void onEmulatorLoaded(EmulatorLoadedEvent event){
+    public static void onEmulatorLoaded(EmulatorLoadedEvent event) {
         checkDatabase();
         checkPluginDB();
         loadAll();
         LOGGER.info("[PHBCommands] - Plugin Started!");
 
-        final ICallable callable1 = (ICallable)new FurnitureClickedEvent();
+        final ICallable callable1 = (ICallable) new FurnitureClickedEvent();
         Emulator.getGameServer().getPacketManager().registerCallable(Integer.valueOf(99), callable1);
         Emulator.getGameServer().getPacketManager().registerCallable(Integer.valueOf(210), callable1);
 
         /// Rosie
-        try (Connection connection = Emulator.getDatabase().getDataSource().getConnection())
-        {
-            try (PreparedStatement statement = connection.prepareStatement("UPDATE rooms SET is_forsale = '0' WHERE is_forsale = '1';"))
-            {
+        try (Connection connection = Emulator.getDatabase().getDataSource().getConnection()) {
+            try (PreparedStatement statement = connection
+                    .prepareStatement("UPDATE rooms SET is_forsale = '0' WHERE is_forsale = '1';")) {
                 statement.execute();
             }
-        }
-        catch (SQLException e)
-        {
+        } catch (SQLException e) {
             LOGGER.error(e.getMessage());
         }
     }
@@ -70,7 +67,7 @@ public class Main extends HabboPlugin implements EventListener {
         Emulator.getThreading().run(new Runnable() {
             @Override
             public void run() {
-                if(habbo.getHabboInfo().getCurrentRoom() != null){
+                if (habbo.getHabboInfo().getCurrentRoom() != null) {
                     RoomUnit roomUnit = habbo.getRoomUnit();
                     roomUnit.setInvisible(true);
                     habbo.getRoomUnit().getRoom().sendComposer(new RoomUserRemoveComposer(roomUnit).compose());
@@ -78,15 +75,16 @@ public class Main extends HabboPlugin implements EventListener {
                     Emulator.getThreading().run(this).cancel(true);
                     return;
                 } else {
-                    Emulator.getThreading().run(this,  500);
+                    Emulator.getThreading().run(this, 500);
                 }
-            }});
+            }
+        });
     }
 
     @EventHandler
-    public static void onUserLoginEvent(UserLoginEvent event){
-       try ( Connection connection = Emulator.getDatabase().getDataSource().getConnection();
-             PreparedStatement statement = connection.prepareStatement("SELECT * FROM users WHERE id = ?")) {
+    public static void onUserLoginEvent(UserLoginEvent event) {
+        try (Connection connection = Emulator.getDatabase().getDataSource().getConnection();
+                PreparedStatement statement = connection.prepareStatement("SELECT * FROM users WHERE id = ?")) {
             statement.setInt(1, event.habbo.getHabboInfo().getId());
             try (ResultSet set = statement.executeQuery()) {
                 if (set.next()) {
@@ -97,41 +95,47 @@ public class Main extends HabboPlugin implements EventListener {
                 }
             }
         } catch (SQLException e) {
-           LOGGER.error(e.getMessage());
+            LOGGER.error(e.getMessage());
         }
-        if(event.habbo.getClient() != null)
-         event.habbo.getClient().sendResponse(new UserDataComposer(event.habbo));
+        if (event.habbo.getClient() != null)
+            event.habbo.getClient().sendResponse(new UserDataComposer(event.habbo));
     }
 
     @EventHandler
-    public static void UserExecuteCommandEvent(UserExecuteCommandEvent e){
-        if(Emulator.getConfig().getInt("phbcommands.blockcmd.enabled") == 1) {
-            if (e.habbo.getHabboInfo().getRank().getPermissions().get("acc_override_blockcmd").setting == PermissionSetting.DISALLOWED) {
-              try (Connection connection = Emulator.getDatabase().getDataSource().getConnection();
-                   PreparedStatement statement = connection.prepareStatement("SELECT COUNT(id) as total FROM phbplugin_roomblockcmd WHERE room_id = ? AND comando = ?;")) {
-                  statement.setInt(1, e.habbo.getHabboInfo().getCurrentRoom().getId());
-                  statement.setString(2, e.command.permission);
-                  try (ResultSet set = statement.executeQuery()) {
-                      if (set.next()) {
-                          Integer total = set.getInt("total");
-                          if (total >= 1) {
-                              e.habbo.whisper(Emulator.getTexts().getValue("commands.text.cmd_blockcmd.command.error"));
-                              e.setCancelled(true);
-                              return;
-                          }
-                      }
-                  }
-              } catch (SQLException err) {
-                  LOGGER.error(err.getMessage());
-              }
+    public static void UserExecuteCommandEvent(UserExecuteCommandEvent e) {
+        if (Emulator.getConfig().getInt("phbcommands.blockcmd.enabled") == 1) {
+            if (e.habbo.getHabboInfo().getRank().getPermissions()
+                    .get("acc_override_blockcmd").setting == PermissionSetting.DISALLOWED) {
+                try (Connection connection = Emulator.getDatabase().getDataSource().getConnection();
+                        PreparedStatement statement = connection.prepareStatement(
+                                "SELECT COUNT(id) as total FROM phbplugin_roomblockcmd WHERE room_id = ? AND comando = ?;")) {
+                    statement.setInt(1, e.habbo.getHabboInfo().getCurrentRoom().getId());
+                    statement.setString(2, e.command.permission);
+                    try (ResultSet set = statement.executeQuery()) {
+                        if (set.next()) {
+                            Integer total = set.getInt("total");
+                            if (total >= 1) {
+                                e.habbo.whisper(
+                                        Emulator.getTexts().getValue("commands.text.cmd_blockcmd.command.error"));
+                                e.setCancelled(true);
+                                return;
+                            }
+                        }
+                    }
+                } catch (SQLException err) {
+                    LOGGER.error(err.getMessage());
+                }
             }
         }
     }
 
     @EventHandler
     public static void UserTalkEvent(UserTalkEvent event) {
-      if (event.chatMessage.getMessage().startsWith(":") && event.habbo.getHabboInfo().getRank().getPermissions().get("cmd_loginstaff").setting == PermissionSetting.ALLOWED) {
-            if (event.chatMessage.getMessage().startsWith(":loginstaff") || event.chatMessage.getMessage().startsWith(":pin") || event.chatMessage.getMessage().startsWith(":stafflogin")) {
+        if (event.chatMessage.getMessage().startsWith(":") && event.habbo.getHabboInfo().getRank().getPermissions()
+                .get("cmd_loginstaff").setting == PermissionSetting.ALLOWED) {
+            if (event.chatMessage.getMessage().startsWith(":loginstaff")
+                    || event.chatMessage.getMessage().startsWith(":pin")
+                    || event.chatMessage.getMessage().startsWith(":stafflogin")) {
             } else if (!event.habbo.getHabboStats().cache.containsKey("loginstaff")) {
                 event.habbo.whisper(Emulator.getTexts().getValue("commands.text.cmd_loginstaff.error"));
                 event.setCancelled(true);
@@ -139,8 +143,7 @@ public class Main extends HabboPlugin implements EventListener {
         }
     }
 
-    public static void main(String[] args)
-    {
+    public static void main(String[] args) {
         System.out.println("Don't run this separately");
     }
 }

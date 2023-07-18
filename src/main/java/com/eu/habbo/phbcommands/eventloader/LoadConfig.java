@@ -30,7 +30,7 @@ public class LoadConfig {
 
 
         } catch (Exception ex) {
-            Emulator.getLogging().logErrorLine(ex);
+            LOGGER.error(ex.getMessage());
         }
     }
 }

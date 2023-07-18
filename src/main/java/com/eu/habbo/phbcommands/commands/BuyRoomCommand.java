@@ -31,45 +31,68 @@ public class BuyRoomCommand extends Command {
             final Room room = gameClient.getHabbo().getHabboInfo().getCurrentRoom();
 
             if (!SellRoomCommand.sellingRooms.containsKey(room.getId()) || room.hasGuild()) {
-                gameClient.sendResponse(new RoomUserWhisperComposer(new RoomChatMessage(Emulator.getTexts().getValue("phbplugin.rosie.sellroom.notforsale"), gameClient.getHabbo(), gameClient.getHabbo(), RoomChatMessageBubbles.ALERT)));
+                gameClient.sendResponse(new RoomUserWhisperComposer(
+                        new RoomChatMessage(Emulator.getTexts().getValue("phbplugin.rosie.sellroom.notforsale"),
+                                gameClient.getHabbo(), gameClient.getHabbo(), RoomChatMessageBubbles.ALERT)));
                 return true;
             }
 
             if (strings.length == 1) {
-                gameClient.sendResponse(new RoomUserWhisperComposer(new RoomChatMessage(Emulator.getTexts().getValue("phbplugin.rosie.sellroom.forsale").replace("%currency%", SellRoomCommand.sellingRooms.get(room.getId()) + "").replace("%ownername%", room.getOwnerName()), gameClient.getHabbo(), gameClient.getHabbo(), RoomChatMessageBubbles.ALERT)));
+                gameClient
+                        .sendResponse(
+                                new RoomUserWhisperComposer(new RoomChatMessage(
+                                        Emulator.getTexts().getValue("phbplugin.rosie.sellroom.forsale")
+                                                .replace("%currency%",
+                                                        SellRoomCommand.sellingRooms.get(room.getId()) + "")
+                                                .replace("%ownername%", room.getOwnerName()),
+                                        gameClient.getHabbo(), gameClient.getHabbo(), RoomChatMessageBubbles.ALERT)));
                 return true;
 
-            } else if (strings.length == 2 && strings[1].equalsIgnoreCase(Emulator.getTexts().getValue("commands.rosie.sellroom.confirmkey"))) {
+            } else if (strings.length == 2 && strings[1]
+                    .equalsIgnoreCase(Emulator.getTexts().getValue("commands.rosie.sellroom.confirmkey"))) {
                 Habbo owner = Emulator.getGameEnvironment().getHabboManager().getHabbo(room.getOwnerId());
 
-                if(!owner.getHabboStats().allowTrade() && owner.getHabboStats() != null){
+                if (!owner.getHabboStats().allowTrade() && owner.getHabboStats() != null) {
                     gameClient.getHabbo().whisper(Emulator.getTexts().getValue("commands.rosie.owner.tradebanned"));
                     return false;
                 }
 
                 if (owner == null) {
-                    gameClient.sendResponse(new RoomUserWhisperComposer(new RoomChatMessage(Emulator.getTexts().getValue("commands.rosie.sellroom.owneroffline").replace("%username%", room.getOwnerName()), gameClient.getHabbo(), gameClient.getHabbo(), RoomChatMessageBubbles.ALERT)));
+
+                    gameClient.sendResponse(new RoomUserWhisperComposer(new RoomChatMessage(
+                            Emulator.getTexts().getValue("commands.rosie.sellroom.owneroffline").replace("%username%",
+                                    room.getOwnerName()),
+                            gameClient.getHabbo(), gameClient.getHabbo(), RoomChatMessageBubbles.ALERT)));
                     return true;
 
                 } else if (owner == gameClient.getHabbo()) {
-                    gameClient.sendResponse(new RoomUserWhisperComposer(new RoomChatMessage(Emulator.getTexts().getValue("commands.rosie.sellroom.selfbuy").replace("%username%", room.getOwnerName()), gameClient.getHabbo(), gameClient.getHabbo(), RoomChatMessageBubbles.ALERT)));
+                    gameClient.sendResponse(new RoomUserWhisperComposer(new RoomChatMessage(
+                            Emulator.getTexts().getValue("commands.rosie.sellroom.selfbuy").replace("%username%",
+                                    room.getOwnerName()),
+                            gameClient.getHabbo(), gameClient.getHabbo(), RoomChatMessageBubbles.ALERT)));
                     return true;
                 }
 
                 if (room.hasGuild()) {
-                    gameClient.sendResponse(new RoomUserWhisperComposer(new RoomChatMessage(Emulator.getTexts().getValue("commands.rosie.buyroom.has_guild"), gameClient.getHabbo(), gameClient.getHabbo(), RoomChatMessageBubbles.ALERT)));
+                    gameClient.sendResponse(new RoomUserWhisperComposer(
+                            new RoomChatMessage(Emulator.getTexts().getValue("commands.rosie.buyroom.has_guild"),
+                                    gameClient.getHabbo(), gameClient.getHabbo(), RoomChatMessageBubbles.ALERT)));
                     return true;
                 }
-
 
                 int points = SellRoomCommand.sellingRooms.get(room.getId());
 
-                if (gameClient.getHabbo().getHabboInfo().getCurrencyAmount(Emulator.getConfig().getInt("commands.rosie.buyroom.currency.type")) < points) {
-                    gameClient.sendResponse(new RoomUserWhisperComposer(new RoomChatMessage(Emulator.getTexts().getValue("commands.rosie.buyroom.invalid_amount").replace("%username%", room.getOwnerName()), gameClient.getHabbo(), gameClient.getHabbo(), RoomChatMessageBubbles.ALERT)));
+                if (gameClient.getHabbo().getHabboInfo().getCurrencyAmount(
+                        Emulator.getConfig().getInt("commands.rosie.buyroom.currency.type")) < points) {
+                    gameClient.sendResponse(new RoomUserWhisperComposer(new RoomChatMessage(
+                            Emulator.getTexts().getValue("commands.rosie.buyroom.invalid_amount").replace("%username%",
+                                    room.getOwnerName()),
+                            gameClient.getHabbo(), gameClient.getHabbo(), RoomChatMessageBubbles.ALERT)));
                     return true;
                 }
 
-                if (gameClient.getHabbo().getHabboInfo().getCurrencyAmount(Emulator.getConfig().getInt("commands.rosie.buyroom.currency.type")) >= points) {
+                if (gameClient.getHabbo().getHabboInfo().getCurrencyAmount(
+                        Emulator.getConfig().getInt("commands.rosie.buyroom.currency.type")) >= points) {
                     synchronized (room) {
                         SellRoomCommand.sellingRooms.remove(room.getId());
                         for (HabboItem item : room.getFloorItems()) {
@@ -87,13 +110,15 @@ public class BuyRoomCommand extends Command {
                         }
                         int roomId = room.getId();
                         try (Connection connection = Emulator.getDatabase().getDataSource().getConnection()) {
-                                try (PreparedStatement statementt = connection.prepareStatement("UPDATE rooms SET is_forsale = '0' WHERE id = '"+roomId+"'")) {
-                                    statementt.execute();
-                                }
+                            try (PreparedStatement statementt = connection.prepareStatement(
+                                    "UPDATE rooms SET is_forsale = '0' WHERE id = '" + roomId + "'")) {
+                                statementt.execute();
                             }
-                        catch(SQLException e) {}
+                        } catch (SQLException e) {
+                        }
                         owner.givePoints(Emulator.getConfig().getInt("phbplugin.rosie.buyroom.currency.type"), points);
-                        gameClient.getHabbo().givePoints(Emulator.getConfig().getInt("phbplugin.rosie.buyroom.currency.type"), -points);
+                        gameClient.getHabbo().givePoints(
+                                Emulator.getConfig().getInt("phbplugin.rosie.buyroom.currency.type"), -points);
                         room.setOwnerId(gameClient.getHabbo().getHabboInfo().getId());
                         room.setOwnerName(gameClient.getHabbo().getHabboInfo().getUsername());
                         room.setNeedsUpdate(true);
@@ -104,7 +129,9 @@ public class BuyRoomCommand extends Command {
                         notify_keys.put("display", "BUBBLE");
                         notify_keys.put("image", Emulator.getConfig().getValue("phbplugin.rosie.bubble.image.url"));
                         notify_keys.put("message",
-                                Emulator.getTexts().getValue("commands.rosie.buyroom.bubble.message").replace("%newowner%", gameClient.getHabbo().getHabboInfo().getUsername()).replace("%oldowner%", owner.getHabboInfo().getUsername()));
+                                Emulator.getTexts().getValue("commands.rosie.buyroom.bubble.message")
+                                        .replace("%newowner%", gameClient.getHabbo().getHabboInfo().getUsername())
+                                        .replace("%oldowner%", owner.getHabboInfo().getUsername()));
                         ServerMessage bubblemessage = new BubbleAlertComposer("mentioned", notify_keys).compose();
                         for (Habbo habbo : habbos) {
                             GameClient client = habbo.getClient();
@@ -113,13 +140,15 @@ public class BuyRoomCommand extends Command {
                                 client.sendResponse(bubblemessage);
                             }
                         }
-                        }
                     }
                 }
-                else {
-                    gameClient.getHabbo().whisper(Emulator.getTexts().getValue("commands.rosie.sellroom.buyroom.notenough").replace("%key%", this.keys[0]).replace("%confirmkey%", Emulator.getTexts().getValue("rosie.sellroom.confirmkey")));
-                }
+            } else {
+                gameClient.getHabbo()
+                        .whisper(Emulator.getTexts().getValue("commands.rosie.sellroom.buyroom.notenough")
+                                .replace("%key%", this.keys[0])
+                                .replace("%confirmkey%", Emulator.getTexts().getValue("rosie.sellroom.confirmkey")));
             }
-            return true;
         }
+        return true;
     }
+}

@@ -15,33 +15,30 @@ import gnu.trove.map.hash.THashMap;
 import java.sql.*;
 import java.util.Map;
 
+import org.slf4j.LoggerFactory;
+
 public class RewardCommand extends Command {
     public RewardCommand() {
         super("cmd_reward", Emulator.getTexts().getValue("commands.cmd_reward.keys").split(";"));
     }
 
     @Override
-    public boolean handle(GameClient gameClient, String[] strings) throws Exception
-    {
+    public boolean handle(GameClient gameClient, String[] strings) throws Exception {
 
-        if (strings.length < 2)
-        {
+        if (strings.length < 2) {
             gameClient.getHabbo().whisper(Emulator.getTexts().getValue("commands.text.cmd_reward.params"));
             return false;
         }
         Habbo habbo = gameClient.getHabbo().getHabboInfo().getCurrentRoom().getHabbo(strings[1]);
-        if (habbo == null)
-        {
+        if (habbo == null) {
             gameClient.getHabbo().whisper(Emulator.getTexts().getValue("commands.text.cmd_reward.invalid"));
             return false;
         }
-        if (habbo.getHabboInfo().getId() == gameClient.getHabbo().getHabboInfo().getId())
-        {
+        if (habbo.getHabboInfo().getId() == gameClient.getHabbo().getHabboInfo().getId()) {
             gameClient.getHabbo().whisper(Emulator.getTexts().getValue("commands.text.cmd_reward.self"));
             return false;
         }
-        if (habbo != gameClient.getHabbo())
-        {
+        if (habbo != gameClient.getHabbo()) {
             /// Declaração de variáveis
             Integer userid = habbo.getHabboInfo().getId();
             Integer creditos = 0;
@@ -57,7 +54,8 @@ public class RewardCommand extends Command {
 
             /// Pega a quantidade de moedas que o usuário irá receber
             try (Connection connection = Emulator.getDatabase().getDataSource().getConnection();
-                 PreparedStatement statement = connection.prepareStatement("SELECT premiar_moedas,premiar_duckets,premiar_diamantes,premiar_gotw,premiar_conquistas FROM permissions WHERE id = ?")) {
+                    PreparedStatement statement = connection.prepareStatement(
+                            "SELECT premiar_moedas,premiar_duckets,premiar_diamantes,premiar_gotw,premiar_conquistas FROM permissions WHERE id = ?")) {
                 statement.setInt(1, rank);
                 try (ResultSet set = statement.executeQuery()) {
                     if (set.next()) {
@@ -69,17 +67,17 @@ public class RewardCommand extends Command {
                     }
                 }
             } catch (SQLException e) {
-                Emulator.getLogging().logSQLException(e);
+                LoggerFactory.getLogger(this.getClass()).error(e.getMessage());
             }
 
             /// Dá emblema para usuário
             String NovoEmblema = prefixoemblema + (game_level + 1);
-            if((game_level+1) <= Integer.parseInt(Emulator.getConfig().getValue("commands.cmd_reward.badge.max"))) {
+            if ((game_level + 1) <= Integer.parseInt(Emulator.getConfig().getValue("commands.cmd_reward.badge.max"))) {
 
                 /// Remove emblema antigo do usuário
-                if(Integer.parseInt(Emulator.getConfig().getValue("commands.cmd_reward.remove.old.badge")) == 1){
-                    if(habbo.getInventory().getBadgesComponent().hasBadge(prefixoemblema+game_level)){
-                        BadgesComponent.deleteBadge(habbo.getHabboInfo().getUsername(), prefixoemblema+game_level);
+                if (Integer.parseInt(Emulator.getConfig().getValue("commands.cmd_reward.remove.old.badge")) == 1) {
+                    if (habbo.getInventory().getBadgesComponent().hasBadge(prefixoemblema + game_level)) {
+                        BadgesComponent.deleteBadge(habbo.getHabboInfo().getId(), prefixoemblema + game_level);
                     }
                 }
 
@@ -90,38 +88,46 @@ public class RewardCommand extends Command {
             habbo.giveCredits(creditos); /// Créditos
             habbo.givePoints(Integer.parseInt(Emulator.getConfig().getValue("commands.cmd_reward.seasonal.id")), gotw); /// Gotw
             habbo.givePoints(5, diamantes); /// Diamantes
-            habbo.givePoints(0,duckets); // Duckets
+            habbo.givePoints(0, duckets); // Duckets
 
             habbo.getHabboStats().addAchievementScore(conquistas);
 
-            habbo.getHabboStats().cache.put("game_level", game_level+1);
-            habbo.getHabboStats().cache.put("game_total_level", Integer.valueOf(habbo.getHabboStats().cache.get("game_total_level").toString())+1);
+            habbo.getHabboStats().cache.put("game_level", game_level + 1);
+            habbo.getHabboStats().cache.put("game_total_level",
+                    Integer.valueOf(habbo.getHabboStats().cache.get("game_total_level").toString()) + 1);
 
             try (Connection connection = Emulator.getDatabase().getDataSource().getConnection();
-                 PreparedStatement pstmt = connection.prepareStatement("UPDATE users SET game_level = game_level+1,game_total_level = game_total_level+1 WHERE id = ? LIMIT 1", Statement.RETURN_GENERATED_KEYS)) {
+                    PreparedStatement pstmt = connection.prepareStatement(
+                            "UPDATE users SET game_level = game_level+1,game_total_level = game_total_level+1 WHERE id = ? LIMIT 1",
+                            Statement.RETURN_GENERATED_KEYS)) {
                 pstmt.setInt(1, userid);
                 pstmt.execute();
             } catch (SQLException e) {
-                Emulator.getLogging().logSQLException(e);
+                LoggerFactory.getLogger(this.getClass()).error(e.getMessage());
+
             }
 
-            if(rank < Emulator.getConfig().getInt("commands.cmd_reward.bypass.kick.rank")) {
+            if (rank < Emulator.getConfig().getInt("commands.cmd_reward.bypass.kick.rank")) {
                 new UserKickEvent(gameClient.getHabbo(), habbo);
                 Room room = gameClient.getHabbo().getHabboInfo().getCurrentRoom();
                 room.kickHabbo(habbo, true);
-                AchievementManager.progressAchievement(gameClient.getHabbo(), Emulator.getGameEnvironment().getAchievementManager().getAchievement("SelfModKickSeen"));
+                AchievementManager.progressAchievement(gameClient.getHabbo(),
+                        Emulator.getGameEnvironment().getAchievementManager().getAchievement("SelfModKickSeen"));
             }
 
-            gameClient.getHabbo().whisper(Emulator.getTexts().getValue("commands.text.cmd_reward.success").replace("%username%", habbo.getHabboInfo().getUsername()));
+            gameClient.getHabbo().whisper(Emulator.getTexts().getValue("commands.text.cmd_reward.success")
+                    .replace("%username%", habbo.getHabboInfo().getUsername()));
 
             THashMap<String, String> keys = new THashMap<>();
             keys.put("display", "BUBBLE");
-            keys.put("image", "${image.library.url}notifications/fig/"+habbo.getHabboInfo().getLook()+".png");
-            keys.put("message", Emulator.getTexts().getValue("commands.text.cmd_reward.success").replace("%username%", habbo.getHabboInfo().getUsername()));
-            final ServerMessage bubble = new BubbleAlertComposer("bubblelogin", (THashMap)keys).compose();
+            keys.put("image", "${image.library.url}notifications/fig/" + habbo.getHabboInfo().getLook() + ".png");
+            keys.put("message", Emulator.getTexts().getValue("commands.text.cmd_reward.success").replace("%username%",
+                    habbo.getHabboInfo().getUsername()));
+            final ServerMessage bubble = new BubbleAlertComposer("bubblelogin", (THashMap) keys).compose();
 
             /// need refactor
-            for (Map.Entry<Integer, Habbo> set : Emulator.getGameEnvironment().getHabboManager().getOnlineHabbos().entrySet()) {
+            for (Map.Entry<Integer, Habbo> set : Emulator.getGameEnvironment().getHabboManager().getOnlineHabbos()
+                    .entrySet()) {
                 Habbo habbo2 = set.getValue();
                 habbo2.getClient().sendResponse(bubble);
             }
@@ -131,4 +137,3 @@ public class RewardCommand extends Command {
         return true;
     }
 }
-
