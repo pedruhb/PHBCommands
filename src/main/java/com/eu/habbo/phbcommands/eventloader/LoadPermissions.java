@@ -26,7 +26,7 @@ public class LoadPermissions {
         reloadPermissions = registerPermission("cmd_closedice", "'0', '1', '2'", "1", reloadPermissions);
         reloadPermissions = registerPermission("cmd_closeroom", "'0', '1', '2'", "2", reloadPermissions);
         reloadPermissions = registerPermission("cmd_dj", "'0', '1', '2'", "0", reloadPermissions);
-        reloadPermissions = registerPermission("cmd_emptyphb", "'0', '1', '2'", "1", reloadPermissions);
+        //reloadPermissions = registerPermission("cmd_emptyphb", "'0', '1', '2'", "1", reloadPermissions);
         reloadPermissions = registerPermission("cmd_flaguser", "'0', '1', '2'", "0", reloadPermissions);
         reloadPermissions = registerPermission("cmd_randomuser", "'0', '1', '2'", "0", reloadPermissions);
         reloadPermissions = registerPermission("cmd_roomrandomuser", "'0', '1', '2'", "2", reloadPermissions);

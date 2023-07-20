@@ -71,9 +71,9 @@ public class LoadTextsPT {
             Emulator.getTexts().register("commands.error.cmd_roompublic.room_not_found", "Room ID: %id% não encontrada!");
             Emulator.getTexts().register("commands.success.cmd_roompublic.set", "Room ID: %id% has been set to public status: %status%");
 
-            Emulator.getTexts().register("commands.cmd_emptyphb.keys", "empty;emptyphb");
-            Emulator.getTexts().register("commands.description.cmd_emptyphb", ":empty - Apaga seus mobis do inventário");
-            Emulator.getTexts().register("commands.description.cmd_furnidata", ":furnidata");
+            //Emulator.getTexts().register("commands.cmd_emptyphb.keys", "empty;emptyphb");
+            //Emulator.getTexts().register("commands.description.cmd_emptyphb", ":empty - Apaga seus mobis do inventário");
+            //Emulator.getTexts().register("commands.description.cmd_furnidata", ":furnidata");
 
             Emulator.getTexts().register("commands.cmd_tie.keys", "amarrar;tie;totie");
             Emulator.getTexts().register("commands.description.cmd_tie", ":amarrar user");

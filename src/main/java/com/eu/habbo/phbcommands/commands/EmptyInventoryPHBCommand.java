@@ -1,4 +1,4 @@
-package com.eu.habbo.phbcommands.commands;
+/*package com.eu.habbo.phbcommands.commands;
 
 import com.eu.habbo.Emulator;
 import com.eu.habbo.habbohotel.commands.Command;
@@ -236,4 +236,4 @@ public class EmptyInventoryPHBCommand extends Command {
 
         return true;
     }
-}
+}*/
