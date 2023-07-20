@@ -30,7 +30,7 @@ public class TeleportToMeCommand extends Command {
             } else {
                 Room room = gameClient.getHabbo().getHabboInfo().getCurrentRoom();
                 if (room != null) {
-                    RoomTile tile = gameClient.getHabbo().getHabboInfo().getCurrentRoom().getLayout().getTileInFront(gameClient.getHabbo().getRoomUnit().getCurrentLocation(), gameClient.getHabbo().getRoomUnit().getBodyRotation().getValue());
+                    RoomTile tile = gameClient.getHabbo().getHabboInfo().getCurrentRoom().getLayout().getTile(gameClient.getHabbo().getRoomUnit().getCurrentLocation().x, gameClient.getHabbo().getRoomUnit().getCurrentLocation().y);
                     if (tile != null && tile.isWalkable()) {
                         room.giveEffect(habbo, 0, -1);
                         habbo.getHabboInfo().getCurrentRoom().sendComposer(new RoomUnitOnRollerComposer(habbo.getRoomUnit(), tile, habbo.getHabboInfo().getCurrentRoom()).compose());
